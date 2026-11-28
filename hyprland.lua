@@ -25,13 +25,13 @@ hl.monitor({
     output   = "eDP-1",
     mode     = "preferred",
     position = "0x0",
-    scale    = "1",
+    scale    = "1.88",
 })
-
 
 hl.monitor({
     output   = "HDMI-A-1",
     mode     = "preferred",
+    -- mode = "1920x1080@143.98Hz",
     -- position = "1920x0",
     position = "1920x-1000",
     scale    = "1",
@@ -43,7 +43,7 @@ hl.monitor({
 
 -- Set programs that you use
 local terminal    = "ghostty"
-local fileManager = "nemo"
+local fileManager = "clifm"
 local menu        = "rofi -show drun"
 
 
@@ -59,7 +59,7 @@ local menu        = "rofi -show drun"
 hl.on("hyprland.start", function () 
   hl.exec_cmd("systemctl start NetworkManager")
   hl.exec_cmd("systemctl start bluetooth & bluetoothctl power off")
-  hl.exec_cmd("waybar & hyprpaper & brightnessctl set 0%")
+  hl.exec_cmd("waybar & hyprpaper & brightnessctl set 5%")
   hl.exec_cmd(menu)
 end)
 
@@ -71,8 +71,8 @@ end)
 -- See https://wiki.hypr.land/Configuring/Advanced-and-Cool/Environment-variables/
 
 --Cursor
-hl.env("HYPRCURSOR_THEME", "")
-hl.env("HYPRCURSOR_SIZE", "20")
+hl.env("XCURSOR_THEME", "ArcAurora-cursors")
+hl.env("XCURSOR_SIZE", "20")
 
 --GTK
 hl.env("GDK_BACKEND", "wayland,x11,*")
@@ -305,7 +305,7 @@ hl.bind(mainMod .. " + T", hl.dsp.exec_cmd(terminal))
 local closeWindowBind = hl.bind(mainMod .. " + SHIFT + C", hl.dsp.window.close())
 -- closeWindowBind:set_enabled(false)
 hl.bind(mainMod .. " + CTRL + SHIFT + Q", hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"))
-hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
+hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(terminal .. " -e " .. fileManager))
 hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mainMod .. " + R", hl.dsp.exec_cmd(menu))
 -- Bonne idée, mauvaise implémentation
@@ -390,6 +390,9 @@ hl.bind("Print", function()
 end)
 -- Lid Control
 hl.bind("switch:Lid Switch", hl.dsp.exec_cmd("hyprlock & nmcli radio wifi on"), { locked = true })
+-- Launch Godot and IntelliJ with keyboard shortcuts
+hl.bind(mainMod .. " + G", hl.dsp.exec_cmd("~/./Godot/Godot_v4.7.2-stable_linux.x86_64"), { locked = true })
+hl.bind(mainMod .. " + I", hl.dsp.exec_cmd("~/idea-IC-252.28539.97/bin/idea"), { locked = true })
 
 --------------------------------
 ---- WINDOWS AND WORKSPACES ----
@@ -446,6 +449,15 @@ hl.window_rule({
 hl.window_rule({
     name  = "satty-floating-mode",
     match = { class = "com.gabm.satty" },
+
+    move  = "monitor_v*0.5 monitor_h*0.5",
+    float = true
+})
+
+-- Makes intelliJ app come in floating mode
+hl.window_rule({
+    name  = "intelliJ-apps-floating-mode",
+    match = { class = "Main" },
 
     move  = "monitor_v*0.5 monitor_h*0.5",
     float = true
